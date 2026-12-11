@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusAgendamento {
+  PENDENTE
+  CONFIRMADO
+  CONCLUIDO
+  CANCELADO
+  NAO_COMPARECEU
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  nome         String        @db.VarChar(150)
+  email        String?       @unique @db.VarChar(150)
+  telefone     String?       @unique @db.VarChar(20)
+  agendamentos Agendamento[]
+  criadoEm     DateTime      @default(now()) @db.Timestamptz(3)
+  atualizadoEm DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([nome])
+  @@map("users")
+}
+
+model Barbeiro {
+  id           Int               @id @default(autoincrement())
+  nome         String            @db.VarChar(150)
+  email        String?           @unique @db.VarChar(150)
+  telefone     String?           @unique @db.VarChar(20)
+  descricao    String?           @db.Text
+  ativo        Boolean           @default(true)
+  agendamentos Agendamento[]
+  servicos     BarbeiroServico[]
+  criadoEm     DateTime          @default(now()) @db.Timestamptz(3)
+  atualizadoEm DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([nome])
+  @@index([ativo])
+  @@map("barbeiros")
+}
+
+model Servico {
+  id             Int                  @id @default(autoincrement())
+  nome           String               @unique @db.VarChar(150)
+  descricao      String?              @db.Text
+  duracaoMinutos Int
+  preco          Decimal              @db.Decimal(10, 2)
+  ativo          Boolean              @default(true)
+  agendamentos   AgendamentoServico[]
+  barbeiros      BarbeiroServico[]
+  criadoEm       DateTime             @default(now()) @db.Timestamptz(3)
+  atualizadoEm   DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@index([ativo])
+  @@map("servicos")
+}
+
+model BarbeiroServico {
+  barbeiroId Int
+  servicoId  Int
+  barbeiro   Barbeiro @relation(fields: [barbeiroId], references: [id], onDelete: Cascade)
+  servico    Servico  @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  criadoEm   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([barbeiroId, servicoId])
+  @@index([servicoId])
+  @@map("barbeiros_servicos")
+}
+
+model Agendamento {
+  id             Int                  @id @default(autoincrement())
+  userId         Int
+  barbeiroId     Int
+  dataHoraInicio DateTime             @db.Timestamptz(3)
+  dataHoraFim    DateTime             @db.Timestamptz(3)
+  status         StatusAgendamento    @default(PENDENTE)
+  observacoes    String?              @db.Text
+  canceladoEm    DateTime?            @db.Timestamptz(3)
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  barbeiro       Barbeiro             @relation(fields: [barbeiroId], references: [id], onDelete: Restrict)
+  servicos       AgendamentoServico[]
+  criadoEm       DateTime             @default(now()) @db.Timestamptz(3)
+  atualizadoEm   DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@index([barbeiroId, dataHoraInicio])
+  @@index([userId, dataHoraInicio])
+  @@index([status, dataHoraInicio])
+  @@map("agendamentos")
+}
+
+model AgendamentoServico {
+  id                          Int         @id @default(autoincrement())
+  agendamentoId               Int
+  servicoId                   Int
+  precoNoAgendamento          Decimal     @db.Decimal(10, 2)
+  duracaoNoAgendamentoMinutos Int
+  agendamento                 Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  servico                     Servico     @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+
+  @@unique([agendamentoId, servicoId])
+  @@index([servicoId])
+  @@map("agendamentos_servicos")
+}

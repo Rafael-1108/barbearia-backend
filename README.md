@@ -33,6 +33,18 @@ Este projeto faz parte de um trabalho pessoal de desenvolvimento de sistemas. O 
 - **dotenv** — gerenciamento de variáveis de ambiente
 - **Clerk** — autenticação administrativa, previsto na estrutura da API
 
+## Modelo de Dados
+
+O schema Prisma define:
+
+- **User**: dados de contato dos clientes e histórico de agendamentos
+- **Barbeiro**: profissionais e serviços que realizam
+- **Servico**: catálogo com duração e preço atuais
+- **Agendamento**: cliente, barbeiro, horário e status
+- **AgendamentoServico**: serviços reservados, preservando preço e duração na data do agendamento
+
+Os status de agendamento são `PENDENTE`, `CONFIRMADO`, `CONCLUIDO`, `CANCELADO` e `NAO_COMPARECEU`. A validação de horários sobrepostos deve ser feita pela API antes de criar ou atualizar um agendamento.
+
 ## Estrutura do Projeto
 
 ```text
@@ -51,13 +63,13 @@ barbearia-backend/
 └── README.md
 ```
 
-> Este repositório está em desenvolvimento. O servidor Express já está criado, mas controllers, rotas, esquema Prisma e dependências do projeto ainda precisam ser concluídos.
+> Este repositório está em desenvolvimento. O schema Prisma e as dependências já estão configurados; controllers e rotas da barbearia ainda precisam ser implementados.
 
 ## Como Executar
 
 ### Pré-requisitos
 
-- Node.js 18 ou superior
+- Node.js 22.18 ou superior
 - npm
 - PostgreSQL
 - Git
@@ -84,6 +96,7 @@ Depois que o esquema Prisma estiver configurado, execute:
 
 ```bash
 npx prisma migrate dev
+npx prisma db seed
 npm run dev
 ```
 
@@ -138,11 +151,9 @@ Rotas administrativas também podem utilizar o Clerk para validar o usuário aut
 
 ## Próximos Passos
 
-- Criar o arquivo `package.json` e instalar as dependências
-- Definir o modelo de dados no Prisma
 - Criar migrations e configurar o banco PostgreSQL
 - Implementar controllers e rotas da API
-- Validar os dados das requisições
+- Validar os dados das requisições e conflitos de horário
 - Adicionar testes automatizados
 - Publicar o back-end e conectar o front-end
 
