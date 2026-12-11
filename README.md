@@ -31,7 +31,7 @@ Este projeto faz parte de um trabalho pessoal de desenvolvimento de sistemas. O 
 - **PostgreSQL** — banco de dados
 - **CORS** — controle de requisições entre origens
 - **dotenv** — gerenciamento de variáveis de ambiente
-- **Clerk** — autenticação administrativa, previsto na estrutura da API
+- **Clerk** — autenticação de sessão e autorização de administradores
 
 ## Modelo de Dados
 
@@ -55,7 +55,6 @@ barbearia-backend/
 │   ├── model/
 │   ├── routes/
 │   ├── utils/
-│   │   ├── apiKey.js
 │   │   ├── clerkAuth.js
 │   │   └── prismaErrors.js
 │   └── server.js
@@ -63,7 +62,7 @@ barbearia-backend/
 └── README.md
 ```
 
-> Este repositório está em desenvolvimento. O schema Prisma e as dependências já estão configurados; controllers e rotas da barbearia ainda precisam ser implementados.
+> Este repositório está em desenvolvimento. O schema, os CRUDs principais e a proteção das rotas com Clerk estão configurados; ainda faltam testes integrados e conexão com o front-end.
 
 ## Como Executar
 
@@ -87,8 +86,7 @@ Crie um arquivo `.env` na raiz do projeto:
 ```env
 DATABASE_URL="postgresql://usuario:senha@localhost:5432/barbearia"
 PORT=3000
-PUBLIC_API_KEY="sua-chave-publica"
-ADMIN_API_KEY="sua-chave-administrativa"
+CLERK_PUBLISHABLE_KEY="pk_test_..."
 CLERK_SECRET_KEY="sua-chave-secreta-do-clerk"
 ```
 
@@ -121,39 +119,37 @@ Resposta:
 }
 ```
 
-As próximas rotas devem seguir o padrão REST para os recursos da barbearia, por exemplo:
+As rotas `/users`, `/barbeiros`, `/servicos` e `/agendamentos` exigem uma sessão autenticada no Clerk e o papel de administrador. Envie o token de sessão no cabeçalho:
 
 | Método | Rota | Finalidade |
 | --- | --- | --- |
-| `GET` | `/clientes` | Listar clientes |
-| `GET` | `/profissionais` | Listar profissionais |
-| `GET` | `/servicos` | Listar serviços |
-| `GET` | `/agendamentos` | Listar agendamentos |
-| `POST` | `/agendamentos` | Criar um agendamento |
-| `PUT` | `/agendamentos/:id` | Atualizar um agendamento |
-| `DELETE` | `/agendamentos/:id` | Cancelar um agendamento |
+| `GET`, `POST` | `/users` | Listar ou cadastrar usuários |
+| `GET`, `POST` | `/barbeiros` | Listar ou cadastrar barbeiros |
+| `GET`, `POST` | `/servicos` | Listar ou cadastrar serviços |
+| `GET`, `POST` | `/agendamentos` | Listar ou criar agendamentos |
+| `GET`, `PUT`, `DELETE` | `/:id` nos recursos acima | Consultar, atualizar ou excluir pelo ID |
+
+Atualizações de agendamento permitem alterar status, horário e observações. Para trocar usuário, barbeiro ou serviços, cancele o agendamento atual e crie outro. A API calcula o horário final com base na duração dos serviços e rejeita horários já ocupados pelo barbeiro.
 
 ### Autenticação
 
-A API possui suporte a autenticação por chave de API:
-
-- `PUBLIC_API_KEY`: utilizada em rotas públicas
-- `ADMIN_API_KEY`: utilizada em rotas administrativas
-- `x-api-key`: nome do cabeçalho usado nas requisições
-
-Exemplo:
+Todas as rotas acima exigem uma sessão Clerk válida e `publicMetadata.role` igual a `admin`:
 
 ```http
-x-api-key: sua-chave-publica
+Authorization: Bearer <token-de-sessao-clerk>
 ```
 
-Rotas administrativas também podem utilizar o Clerk para validar o usuário autenticado e verificar se ele possui a função `admin`.
+No Clerk Dashboard, marque cada administrador em **Users → Public metadata**:
+
+```json
+{
+  "role": "admin"
+}
+```
 
 ## Próximos Passos
 
 - Criar migrations e configurar o banco PostgreSQL
-- Implementar controllers e rotas da API
-- Validar os dados das requisições e conflitos de horário
 - Adicionar testes automatizados
 - Publicar o back-end e conectar o front-end
 

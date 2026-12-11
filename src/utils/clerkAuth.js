@@ -19,7 +19,12 @@ export const exigirAdmin = async (req, res, next) => {
         req.usuarioAdmin = usuario;
         return next();
     } catch (error) {
+        const status = error?.status ?? error?.statusCode;
+        if (status === 404) {
+            return res.status(401).json({ error: 'A sessão do Clerk não é mais válida.' });
+        }
+
         console.error('Erro ao verificar o usuário no Clerk:', error);
-        return res.status(500).json({ error: 'Não foi possível verificar o usuário.' });
+        return res.status(503).json({ error: 'O serviço de autenticação está indisponível.' });
     }
 };

@@ -1,39 +1,49 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dicasRoute from './routes/dicasRoute.js';
-import participantesRoute from './routes/participantesRoute.js';
-import simuladoRoute from './routes/simuladoRoute.js';
-import videoAulaRoute from './routes/videoAulaRoute.js';
-import noticiaRoute from './routes/noticiaRoute.js';
-import usuarioRoute from './routes/usuarioRoute.js';
-import temaRoute from './routes/temaRoute.js';
-import carreiraRoute from './routes/carreiraRoute.js';
-import estagioRoute from './routes/estagioRoute.js';
+import { clerkMiddleware } from '@clerk/express';
+import userRoute from './routes/userRoute.js';
+import barbeiroRoute from './routes/barbeiroRoute.js';
+import servicoRoute from './routes/servicoRoute.js';
+import agendamentoRoute from './routes/agendamentoRoute.js';
+
+const clerkSecretKey = process.env.CLERK_SECRET_KEY?.trim();
+const clerkPublishableKey = process.env.CLERK_PUBLISHABLE_KEY?.trim();
+const invalidClerkKeys = [
+    { name: 'CLERK_SECRET_KEY', value: clerkSecretKey, prefix: 'sk_' },
+    { name: 'CLERK_PUBLISHABLE_KEY', value: clerkPublishableKey, prefix: 'pk_' },
+].filter(({ value, prefix }) => !value?.startsWith(prefix));
+
+if (invalidClerkKeys.length > 0) {
+    const keyNames = invalidClerkKeys.map(({ name }) => name).join(', ');
+    throw new Error(
+        `Configure chaves reais do Clerk em .env: ${keyNames}. ` +
+        'Use as chaves do Clerk Dashboard (sk_... e pk_...).',
+    );
+}
 
 const app = express();
 
 app.use(cors());
+app.use(clerkMiddleware({
+    secretKey: clerkSecretKey,
+    publishableKey: clerkPublishableKey,
+}));
 app.use(express.json());
-app.use('/dicas', dicasRoute);
-app.use('/participantes', participantesRoute);
-app.use('/simulado', simuladoRoute);
-app.use('/videoaulas', videoAulaRoute);
-app.use('/noticias', noticiaRoute);
-app.use('/usuarios', usuarioRoute);
-app.use('/temas', temaRoute);
-app.use('/carreiras', carreiraRoute);
-app.use('/estagios', estagioRoute);
+app.use('/users', userRoute);
+app.use('/barbeiros', barbeiroRoute);
+app.use('/servicos', servicoRoute);
+app.use('/agendamentos', agendamentoRoute);
 
 app.get('/', (req, res) => {
-  res.json({
-    mensagem: '✨ API GeoGoats funcionando!',
-    status: 'online'
-  });
+    res.json({
+        mensagem: 'API da barbearia funcionando!',
+        status: 'online',
+    });
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`🐐 API rodando em http://localhost:${PORT}`);
+    console.log(`API da barbearia rodando em http://localhost:${PORT}`);
 });
