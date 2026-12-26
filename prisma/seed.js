@@ -1,149 +1,14 @@
 import { prisma } from "../src/lib/prisma.js";
 
-function validar(condicao, mensagem) {
-  if (!condicao) {
-    throw new Error(`Seed inválido: ${mensagem}`);
-  }
+function dataHoraRelativa(dias, hora, minuto = 0, duracaoMinutos = 30) {
+  const inicio = new Date();
+  inicio.setDate(inicio.getDate() + dias);
+  inicio.setHours(hora, minuto, 0, 0);
+  return {
+    inicio,
+    fim: new Date(inicio.getTime() + duracaoMinutos * 60_000),
+  };
 }
-
-function dataHoraRelativa(dias, hora, minuto = 0) {
-  const data = new Date();
-  data.setDate(data.getDate() + dias);
-  data.setHours(hora, minuto, 0, 0);
-  return data;
-}
-
-const barbeirosData = [
-  {
-    nome: "Rafael Mendes",
-    email: "rafael@barbearia.example",
-    telefone: "+5511990000101",
-    descricao: "Especialista em cortes clássicos, degradê e barba.",
-  },
-  {
-    nome: "Marcos Oliveira",
-    email: "marcos@barbearia.example",
-    telefone: "+5511990000102",
-    descricao: "Barbeiro com experiência em barba, acabamento e sobrancelha.",
-  },
-  {
-    nome: "Lucas Santos",
-    email: "lucas@barbearia.example",
-    telefone: "+5511990000103",
-    descricao: "Atende cortes tradicionais e cortes infantis.",
-  },
-];
-
-const servicosData = [
-  {
-    nome: "Corte tradicional",
-    descricao: "Corte masculino com tesoura ou máquina.",
-    duracaoMinutos: 30,
-    preco: 35.0,
-  },
-  {
-    nome: "Corte degradê",
-    descricao: "Corte com degradê e acabamento detalhado.",
-    duracaoMinutos: 45,
-    preco: 45.0,
-  },
-  {
-    nome: "Barba",
-    descricao: "Modelagem e acabamento de barba com toalha quente.",
-    duracaoMinutos: 30,
-    preco: 30.0,
-  },
-  {
-    nome: "Corte e barba",
-    descricao: "Combo de corte tradicional e modelagem de barba.",
-    duracaoMinutos: 60,
-    preco: 60.0,
-  },
-  {
-    nome: "Sobrancelha",
-    descricao: "Limpeza e alinhamento de sobrancelha.",
-    duracaoMinutos: 15,
-    preco: 15.0,
-  },
-  {
-    nome: "Corte infantil",
-    descricao: "Corte pensado para crianças.",
-    duracaoMinutos: 30,
-    preco: 30.0,
-  },
-];
-
-const usersData = [
-  { nome: "Bruno Almeida", email: "bruno.almeida@example.com", telefone: "+5511990000201" },
-  { nome: "Camila Ferreira", email: "camila.ferreira@example.com", telefone: "+5511990000202" },
-  { nome: "Diego Costa", email: "diego.costa@example.com", telefone: "+5511990000203" },
-  { nome: "Isabela Rodrigues", email: "isabela.rodrigues@example.com", telefone: "+5511990000204" },
-  { nome: "Pedro Lima", email: "pedro.lima@example.com", telefone: "+5511990000205" },
-  { nome: "Sofia Martins", email: "sofia.martins@example.com", telefone: "+5511990000206" },
-];
-
-const servicosPorBarbeiroData = [
-  { barbeiroEmail: "rafael@barbearia.example", servicoNome: "Corte tradicional" },
-  { barbeiroEmail: "rafael@barbearia.example", servicoNome: "Corte degradê" },
-  { barbeiroEmail: "rafael@barbearia.example", servicoNome: "Barba" },
-  { barbeiroEmail: "rafael@barbearia.example", servicoNome: "Corte e barba" },
-  { barbeiroEmail: "rafael@barbearia.example", servicoNome: "Sobrancelha" },
-  { barbeiroEmail: "marcos@barbearia.example", servicoNome: "Corte tradicional" },
-  { barbeiroEmail: "marcos@barbearia.example", servicoNome: "Corte degradê" },
-  { barbeiroEmail: "marcos@barbearia.example", servicoNome: "Barba" },
-  { barbeiroEmail: "marcos@barbearia.example", servicoNome: "Corte e barba" },
-  { barbeiroEmail: "marcos@barbearia.example", servicoNome: "Sobrancelha" },
-  { barbeiroEmail: "lucas@barbearia.example", servicoNome: "Corte tradicional" },
-  { barbeiroEmail: "lucas@barbearia.example", servicoNome: "Corte infantil" },
-];
-
-const agendamentosData = [
-  {
-    userEmail: "bruno.almeida@example.com",
-    barbeiroEmail: "rafael@barbearia.example",
-    dias: -2,
-    hora: 10,
-    servicos: ["Corte degradê"],
-    status: "CONCLUIDO",
-    observacoes: "Finalizado conforme solicitado.",
-  },
-  {
-    userEmail: "camila.ferreira@example.com",
-    barbeiroEmail: "rafael@barbearia.example",
-    dias: 1,
-    hora: 9,
-    servicos: ["Corte e barba"],
-    status: "CONFIRMADO",
-    observacoes: "Combo de corte e barba.",
-  },
-  {
-    userEmail: "diego.costa@example.com",
-    barbeiroEmail: "marcos@barbearia.example",
-    dias: 1,
-    hora: 9,
-    servicos: ["Corte tradicional"],
-    status: "CONFIRMADO",
-    observacoes: null,
-  },
-  {
-    userEmail: "isabela.rodrigues@example.com",
-    barbeiroEmail: "lucas@barbearia.example",
-    dias: 2,
-    hora: 14,
-    servicos: ["Corte infantil"],
-    status: "PENDENTE",
-    observacoes: "Agendamento para uma criança.",
-  },
-  {
-    userEmail: "pedro.lima@example.com",
-    barbeiroEmail: "marcos@barbearia.example",
-    dias: 3,
-    hora: 11,
-    servicos: ["Barba", "Sobrancelha"],
-    status: "CANCELADO",
-    observacoes: "Cancelado a pedido do cliente.",
-  },
-];
 
 async function main() {
   console.log("Iniciando seed da barbearia...");
@@ -151,102 +16,115 @@ async function main() {
 
   await prisma.$executeRaw`
     TRUNCATE TABLE
-      "agendamentos_servicos",
       "agendamentos",
-      "barbeiros_servicos",
-      "servicos",
+      "disponibilidades",
       "barbeiros",
-      "users"
+      "barbearias",
+      "usuarios"
     RESTART IDENTITY CASCADE
   `;
 
-  const barbeirosCriados = await prisma.barbeiro.createMany({ data: barbeirosData });
-  const servicosCriados = await prisma.servico.createMany({ data: servicosData });
-  const usersCriados = await prisma.user.createMany({ data: usersData });
+  const usuarios = await Promise.all([
+    prisma.usuario.create({
+      data: { nome: "Rafael Mendes", email: "rafael@barbearia.example", telefone: "+5511990000101" },
+    }),
+    prisma.usuario.create({
+      data: { nome: "Bruno Almeida", email: "bruno.almeida@example.com", telefone: "+5511990000201" },
+    }),
+    prisma.usuario.create({
+      data: { nome: "Camila Ferreira", email: "camila.ferreira@example.com", telefone: "+5511990000202" },
+    }),
+    prisma.usuario.create({
+      data: { nome: "Diego Costa", email: "diego.costa@example.com", telefone: "+5511990000203" },
+    }),
+    prisma.usuario.create({
+      data: { nome: "Isabela Rodrigues", email: "isabela.rodrigues@example.com", telefone: "+5511990000204" },
+    }),
+  ]);
 
-  const barbeiros = await prisma.barbeiro.findMany();
-  const servicos = await prisma.servico.findMany();
-  const users = await prisma.user.findMany();
-
-  const barbeiroPorEmail = new Map(barbeiros.map((barbeiro) => [barbeiro.email, barbeiro]));
-  const servicoPorNome = new Map(servicos.map((servico) => [servico.nome, servico]));
-  const userPorEmail = new Map(users.map((user) => [user.email, user]));
-  const servicosDoBarbeiro = new Map();
-
-  const barbeiroServicoData = servicosPorBarbeiroData.map(({ barbeiroEmail, servicoNome }) => {
-    const barbeiro = barbeiroPorEmail.get(barbeiroEmail);
-    const servico = servicoPorNome.get(servicoNome);
-
-    validar(barbeiro, `barbeiro "${barbeiroEmail}" não encontrado`);
-    validar(servico, `serviço "${servicoNome}" não encontrado`);
-
-    if (!servicosDoBarbeiro.has(barbeiroEmail)) {
-      servicosDoBarbeiro.set(barbeiroEmail, new Set());
-    }
-    servicosDoBarbeiro.get(barbeiroEmail).add(servicoNome);
-
-    return { barbeiroId: barbeiro.id, servicoId: servico.id };
+  const barbearia = await prisma.barbearia.create({
+    data: {
+      nome: "Barbearia Exemplo",
+      local: "Endereço de demonstração",
+      telefone: "+5511990000100",
+      donoId: usuarios[0].id,
+      fotoUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTruORICoIvfZQEcVZdufl4gWELZniKtzKy-HYqo1HYfw&s=10",
+    },
   });
 
-  const barbeiroServicosCriados = await prisma.barbeiroServico.createMany({
-    data: barbeiroServicoData,
+  const barbeiros = await Promise.all([
+    prisma.barbeiro.create({
+      data: {
+        barbeariaId: barbearia.id,
+        nome: "Rafael Mendes",
+        email: "rafael.barbeiro@barbearia.example",
+        telefone: "+5511990000111",
+        descricao: "Especialista em cortes clássicos, degradê e barba.",
+      },
+    }),
+    prisma.barbeiro.create({
+      data: {
+        barbeariaId: barbearia.id,
+        nome: "Marcos Oliveira",
+        email: "marcos@barbearia.example",
+        telefone: "+5511990000102",
+        descricao: "Experiência em barba, acabamento e sobrancelha.",
+      },
+    }),
+    prisma.barbeiro.create({
+      data: {
+        barbeariaId: barbearia.id,
+        nome: "Lucas Santos",
+        email: "lucas@barbearia.example",
+        telefone: "+5511990000103",
+        descricao: "Atende cortes tradicionais e cortes infantis.",
+      },
+    }),
+  ]);
+
+  await prisma.disponibilidade.createMany({
+    data: [
+      { barbeariaId: barbearia.id, diaSemana: 1, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T18:00:00.000Z"), intervaloMinutos: 30 },
+      { barbeariaId: barbearia.id, diaSemana: 2, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T18:00:00.000Z"), intervaloMinutos: 30 },
+      { barbeariaId: barbearia.id, diaSemana: 3, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T18:00:00.000Z"), intervaloMinutos: 30 },
+      { barbeariaId: barbearia.id, diaSemana: 4, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T18:00:00.000Z"), intervaloMinutos: 30 },
+      { barbeariaId: barbearia.id, diaSemana: 5, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T18:00:00.000Z"), intervaloMinutos: 30 },
+      { barbeariaId: barbearia.id, diaSemana: 6, horaInicio: new Date("1970-01-01T09:00:00.000Z"), horaFim: new Date("1970-01-01T13:00:00.000Z"), intervaloMinutos: 30 },
+    ],
   });
 
-  let agendamentosCriados = 0;
+  const reservas = [
+    { usuario: usuarios[1], barbeiro: barbeiros[0], dias: -2, hora: 10, duracao: 45, status: "CONCLUIDO" },
+    { usuario: usuarios[2], barbeiro: barbeiros[0], dias: 1, hora: 9, duracao: 60, status: "CONFIRMADO" },
+    { usuario: usuarios[3], barbeiro: barbeiros[1], dias: 1, hora: 9, duracao: 30, status: "CONFIRMADO" },
+    { usuario: usuarios[4], barbeiro: barbeiros[2], dias: 2, hora: 14, duracao: 30, status: "PENDENTE" },
+  ];
 
-  for (const agendamento of agendamentosData) {
-    const user = userPorEmail.get(agendamento.userEmail);
-    const barbeiro = barbeiroPorEmail.get(agendamento.barbeiroEmail);
-
-    validar(user, `usuário "${agendamento.userEmail}" não encontrado`);
-    validar(barbeiro, `barbeiro "${agendamento.barbeiroEmail}" não encontrado`);
-    validar(agendamento.servicos.length > 0, "agendamento sem serviços");
-
-    const servicosDoAgendamento = agendamento.servicos.map((nome) => {
-      const servico = servicoPorNome.get(nome);
-      validar(servico, `serviço "${nome}" não encontrado`);
-      validar(
-        servicosDoBarbeiro.get(agendamento.barbeiroEmail)?.has(nome),
-        `o barbeiro "${agendamento.barbeiroEmail}" não oferece "${nome}"`,
-      );
-      return servico;
-    });
-
-    const dataHoraInicio = dataHoraRelativa(agendamento.dias, agendamento.hora);
-    const duracaoTotal = servicosDoAgendamento.reduce(
-      (total, servico) => total + servico.duracaoMinutos,
+  for (const reserva of reservas) {
+    const { inicio, fim } = dataHoraRelativa(
+      reserva.dias,
+      reserva.hora,
       0,
+      reserva.duracao,
     );
-    const dataHoraFim = new Date(dataHoraInicio.getTime() + duracaoTotal * 60_000);
-
     await prisma.agendamento.create({
       data: {
-        userId: user.id,
-        barbeiroId: barbeiro.id,
-        dataHoraInicio,
-        dataHoraFim,
-        status: agendamento.status,
-        observacoes: agendamento.observacoes,
-        canceladoEm: agendamento.status === "CANCELADO" ? new Date() : null,
-        servicos: {
-          create: servicosDoAgendamento.map((servico) => ({
-            precoNoAgendamento: servico.preco,
-            duracaoNoAgendamentoMinutos: servico.duracaoMinutos,
-            servico: { connect: { id: servico.id } },
-          })),
-        },
+        usuarioId: reserva.usuario.id,
+        barbeariaId: barbearia.id,
+        barbeiroId: reserva.barbeiro.id,
+        dataHoraInicio: inicio,
+        dataHoraFim: fim,
+        status: reserva.status,
       },
     });
-
-    agendamentosCriados += 1;
   }
 
   console.log("Seed da barbearia concluído.");
-  console.log(`${barbeirosCriados.count} barbeiros cadastrados.`);
-  console.log(`${servicosCriados.count} serviços cadastrados.`);
-  console.log(`${barbeiroServicosCriados.count} serviços associados aos barbeiros.`);
-  console.log(`${usersCriados.count} usuários cadastrados.`);
-  console.log(`${agendamentosCriados} agendamentos cadastrados.`);
+  console.log(`${usuarios.length} usuários cadastrados.`);
+  console.log(`${barbeiros.length} barbeiros cadastrados.`);
+  console.log("1 barbearia cadastrada.");
+  console.log("6 períodos de disponibilidade cadastrados.");
+  console.log(`${reservas.length} agendamentos cadastrados.`);
 }
 
 main()

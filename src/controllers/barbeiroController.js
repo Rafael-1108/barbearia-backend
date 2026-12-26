@@ -6,88 +6,58 @@ const obterId = (valor) => {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-const corpoValido = (body) => (
-    body !== null
-    && typeof body === 'object'
-    && !Array.isArray(body)
+const textoOpcionalValido = (valor, limite) => (
+    valor === undefined
+    || valor === null
+    || (typeof valor === 'string' && valor.trim().length <= limite)
 );
 
-const validarTextoOpcional = (valor, campo, limite) => {
-    if (valor !== undefined && valor !== null && typeof valor !== 'string') {
-        return `O campo "${campo}" deve ser texto.`;
-    }
-    if (typeof valor === 'string' && valor.trim().length > limite) {
-        return `O campo "${campo}" deve ter no máximo ${limite} caracteres.`;
-    }
-    return null;
-};
-
-const normalizarTexto = (valor) => (
+const valorOpcional = (valor) => (
     valor === undefined || valor === null ? null : valor.trim() || null
 );
 
-const validarIds = (ids, campo) => {
-    if (
-        !Array.isArray(ids)
-        || ids.some((id) => !Number.isSafeInteger(id) || id <= 0)
-        || new Set(ids).size !== ids.length
-    ) {
-        return `O campo "${campo}" deve ser uma lista de IDs inteiros positivos e sem repetição.`;
-    }
-    return null;
-};
-
 export const criar = async (req, res) => {
     try {
-        if (!corpoValido(req.body)) {
-            return res.status(400).json({ error: 'Envie os dados do barbeiro no corpo da requisição.' });
-        }
-
-        const { nome, email, telefone, descricao, ativo, servicoIds } = req.body;
+        const { nome, ativo, email, telefone, descricao } = req.body ?? {};
         if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 150) {
             return res.status(400).json({ error: 'Informe um nome com até 150 caracteres.' });
         }
-
-        for (const [valor, campo, limite] of [
-            [email, 'email', 150],
-            [telefone, 'telefone', 20],
-            [descricao, 'descricao', Infinity],
-        ]) {
-            const erro = validarTextoOpcional(valor, campo, limite);
-            if (erro) return res.status(400).json({ error: erro });
-        }
-
         if (ativo !== undefined && typeof ativo !== 'boolean') {
-            return res.status(400).json({ error: 'O campo "ativo" deve ser booleano.' });
+            return res.status(400).json({ error: 'O campo ativo deve ser booleano.' });
         }
-        if (servicoIds !== undefined) {
-            const erro = validarIds(servicoIds, 'servicoIds');
-            if (erro) return res.status(400).json({ error: erro });
+        if (
+            !textoOpcionalValido(email, 150)
+            || !textoOpcionalValido(telefone, 20)
+            || !textoOpcionalValido(descricao, Infinity)
+        ) {
+            return res.status(400).json({ error: 'E-mail, telefone ou descrição possuem formato inválido.' });
         }
 
-        const barbeiro = new BarbeiroModel({
+        const data = await new BarbeiroModel({
+            barbeariaId: req.barbeariaId,
             nome: nome.trim(),
-            email: normalizarTexto(email)?.toLowerCase() ?? null,
-            telefone: normalizarTexto(telefone),
-            descricao: normalizarTexto(descricao),
             ativo: ativo ?? true,
-            servicoIds: servicoIds ?? [],
-        });
-
-        return res.status(201).json({
-            message: 'Barbeiro criado com sucesso.',
-            data: await barbeiro.criar(),
-        });
+            email: valorOpcional(email)?.toLowerCase() ?? null,
+            telefone: valorOpcional(telefone),
+            descricao: valorOpcional(descricao),
+        }).criar();
+        return res.status(201).json({ message: 'Barbeiro criado com sucesso.', data });
     } catch (error) {
         if (tratarErroPrisma(error, res)) return;
         console.error('Erro ao criar barbeiro:', error);
-        return res.status(500).json({ error: 'Erro interno ao salvar o barbeiro.' });
+        return res.status(500).json({ error: 'Erro ao criar barbeiro.' });
     }
 };
 
 export const buscarTodos = async (req, res) => {
     try {
-        return res.status(200).json(await BarbeiroModel.buscarTodos(req.query));
+        const barbeiros = await BarbeiroModel.buscarTodos(req.barbeariaId, req.query);
+        return res.status(200).json(barbeiros.map(({ id, barbeariaId, nome, ativo }) => ({
+            id,
+            barbeariaId,
+            nome,
+            ativo,
+        })));
     } catch (error) {
         console.error('Erro ao buscar barbeiros:', error);
         return res.status(500).json({ error: 'Erro ao buscar barbeiros.' });
@@ -97,15 +67,18 @@ export const buscarTodos = async (req, res) => {
 export const buscarPorId = async (req, res) => {
     try {
         const id = obterId(req.params.id);
-        if (id === null) {
-            return res.status(400).json({ error: 'O ID deve ser um número inteiro positivo.' });
-        }
+        if (id === null) return res.status(400).json({ error: 'ID de barbeiro inválido.' });
 
-        const barbeiro = await BarbeiroModel.buscarPorId(id);
-        if (!barbeiro) {
-            return res.status(404).json({ error: 'Barbeiro não encontrado.' });
-        }
-        return res.status(200).json({ data: barbeiro });
+        const data = await BarbeiroModel.buscarPorId(req.barbeariaId, id);
+        if (!data || !data.ativo) return res.status(404).json({ error: 'Barbeiro não encontrado.' });
+        return res.status(200).json({
+            data: {
+                id: data.id,
+                barbeariaId: data.barbeariaId,
+                nome: data.nome,
+                ativo: data.ativo,
+            },
+        });
     } catch (error) {
         console.error('Erro ao buscar barbeiro:', error);
         return res.status(500).json({ error: 'Erro ao buscar barbeiro.' });
@@ -115,59 +88,44 @@ export const buscarPorId = async (req, res) => {
 export const atualizar = async (req, res) => {
     try {
         const id = obterId(req.params.id);
-        if (id === null) {
-            return res.status(400).json({ error: 'O ID deve ser um número inteiro positivo.' });
-        }
-        if (!corpoValido(req.body)) {
+        if (id === null) return res.status(400).json({ error: 'ID de barbeiro inválido.' });
+        if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
             return res.status(400).json({ error: 'Envie os campos que deseja atualizar.' });
         }
 
-        const atual = await BarbeiroModel.buscarPorId(id);
-        if (!atual) {
-            return res.status(404).json({ error: 'Barbeiro não encontrado para atualizar.' });
-        }
+        const atual = await BarbeiroModel.buscarPorId(req.barbeariaId, id);
+        if (!atual) return res.status(404).json({ error: 'Barbeiro não encontrado.' });
 
-        const body = req.body;
-        const nome = Object.hasOwn(body, 'nome') ? body.nome : atual.nome;
+        const nome = Object.hasOwn(req.body, 'nome') ? req.body.nome : atual.nome;
+        const ativo = Object.hasOwn(req.body, 'ativo') ? req.body.ativo : atual.ativo;
         if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 150) {
             return res.status(400).json({ error: 'Informe um nome com até 150 caracteres.' });
         }
+        if (typeof ativo !== 'boolean') {
+            return res.status(400).json({ error: 'O campo ativo deve ser booleano.' });
+        }
 
-        const campos = {};
+        const opcional = {};
         for (const [campo, limite] of [
             ['email', 150],
             ['telefone', 20],
             ['descricao', Infinity],
         ]) {
-            const valor = Object.hasOwn(body, campo) ? body[campo] : atual[campo];
-            const erro = validarTextoOpcional(valor, campo, limite);
-            if (erro) return res.status(400).json({ error: erro });
-            campos[campo] = normalizarTexto(valor);
+            const valor = Object.hasOwn(req.body, campo) ? req.body[campo] : atual[campo];
+            if (!textoOpcionalValido(valor, limite)) {
+                return res.status(400).json({ error: `O campo ${campo} possui formato inválido.` });
+            }
+            opcional[campo] = valorOpcional(valor);
         }
 
-        if (Object.hasOwn(body, 'ativo') && typeof body.ativo !== 'boolean') {
-            return res.status(400).json({ error: 'O campo "ativo" deve ser booleano.' });
-        }
-        if (Object.hasOwn(body, 'servicoIds')) {
-            const erro = validarIds(body.servicoIds, 'servicoIds');
-            if (erro) return res.status(400).json({ error: erro });
-        }
-
-        const barbeiro = new BarbeiroModel({
+        const data = await new BarbeiroModel({
             id,
+            barbeariaId: req.barbeariaId,
             nome: nome.trim(),
-            email: campos.email?.toLowerCase() ?? null,
-            telefone: campos.telefone,
-            descricao: campos.descricao,
-            ativo: Object.hasOwn(body, 'ativo') ? body.ativo : atual.ativo,
-            servicoIds: Object.hasOwn(body, 'servicoIds') ? body.servicoIds : undefined,
-        });
-        const data = await barbeiro.atualizar();
-
-        return res.status(200).json({
-            message: `O barbeiro "${data.nome}" foi atualizado com sucesso.`,
-            data,
-        });
+            ativo,
+            ...opcional,
+        }).atualizar();
+        return res.status(200).json({ message: 'Barbeiro atualizado com sucesso.', data });
     } catch (error) {
         if (tratarErroPrisma(error, res)) return;
         console.error('Erro ao atualizar barbeiro:', error);
@@ -178,20 +136,12 @@ export const atualizar = async (req, res) => {
 export const deletar = async (req, res) => {
     try {
         const id = obterId(req.params.id);
-        if (id === null) {
-            return res.status(400).json({ error: 'O ID deve ser um número inteiro positivo.' });
-        }
+        if (id === null) return res.status(400).json({ error: 'ID de barbeiro inválido.' });
+        const barbeiro = await BarbeiroModel.buscarPorId(req.barbeariaId, id);
+        if (!barbeiro) return res.status(404).json({ error: 'Barbeiro não encontrado.' });
 
-        const barbeiro = await BarbeiroModel.buscarPorId(id);
-        if (!barbeiro) {
-            return res.status(404).json({ error: 'Barbeiro não encontrado para exclusão.' });
-        }
-
-        await new BarbeiroModel({ id }).deletar();
-        return res.status(200).json({
-            message: `O barbeiro "${barbeiro.nome}" foi excluído com sucesso.`,
-            deletado: barbeiro,
-        });
+        await new BarbeiroModel({ id, barbeariaId: req.barbeariaId }).deletar();
+        return res.status(200).json({ message: 'Barbeiro excluído com sucesso.', deletado: barbeiro });
     } catch (error) {
         if (tratarErroPrisma(error, res)) return;
         console.error('Erro ao excluir barbeiro:', error);

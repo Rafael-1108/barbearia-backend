@@ -3,8 +3,9 @@ import express from 'express';
 import cors from 'cors';
 import { clerkMiddleware } from '@clerk/express';
 import userRoute from './routes/userRoute.js';
+import barbeariaRoute from './routes/barbeariaRoute.js';
 import barbeiroRoute from './routes/barbeiroRoute.js';
-import servicoRoute from './routes/servicoRoute.js';
+import disponibilidadeRoute from './routes/disponibilidadeRoute.js';
 import agendamentoRoute from './routes/agendamentoRoute.js';
 
 const clerkSecretKey = process.env.CLERK_SECRET_KEY?.trim();
@@ -30,9 +31,10 @@ app.use(clerkMiddleware({
     publishableKey: clerkPublishableKey,
 }));
 app.use(express.json());
-app.use('/users', userRoute);
-app.use('/barbeiros', barbeiroRoute);
-app.use('/servicos', servicoRoute);
+app.use('/usuarios', userRoute);
+app.use('/barbearias/:barbeariaId/barbeiros', barbeiroRoute);
+app.use('/barbearias/:barbeariaId/disponibilidades', disponibilidadeRoute);
+app.use('/barbearias', barbeariaRoute);
 app.use('/agendamentos', agendamentoRoute);
 
 app.get('/', (req, res) => {

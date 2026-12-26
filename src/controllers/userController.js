@@ -1,6 +1,11 @@
 import UserModel from '../model/userModel.js';
 import { tratarErroPrisma } from '../utils/prismaErrors.js';
 
+export const me = async (req, res) => {
+    const { id, nome, email, telefone } = req.usuario;
+    return res.status(200).json({ data: { id, nome, email, telefone } });
+};
+
 const obterId = (valor) => {
     const id = Number(valor);
     return Number.isSafeInteger(id) && id > 0 ? id : null;

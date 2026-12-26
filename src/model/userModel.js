@@ -6,6 +6,7 @@ export default class UserModel {
         nome,
         email = null,
         telefone = null,
+        clerkUserId = null,
         criadoEm,
         atualizadoEm,
     } = {}) {
@@ -13,33 +14,36 @@ export default class UserModel {
         this.nome = nome;
         this.email = email;
         this.telefone = telefone;
+        this.clerkUserId = clerkUserId;
         this.criadoEm = criadoEm;
         this.atualizadoEm = atualizadoEm;
     }
 
     async criar() {
-        return prisma.user.create({
+        return prisma.usuario.create({
             data: {
                 nome: this.nome,
                 email: this.email,
                 telefone: this.telefone,
+                ...(this.clerkUserId ? { clerkUserId: this.clerkUserId } : {}),
             },
         });
     }
 
     async atualizar() {
-        return prisma.user.update({
+        return prisma.usuario.update({
             where: { id: this.id },
             data: {
                 nome: this.nome,
                 email: this.email,
                 telefone: this.telefone,
+                ...(this.clerkUserId ? { clerkUserId: this.clerkUserId } : {}),
             },
         });
     }
 
     async deletar() {
-        return prisma.user.delete({ where: { id: this.id } });
+        return prisma.usuario.delete({ where: { id: this.id } });
     }
 
     static async buscarTodos(filtros = {}) {
@@ -54,14 +58,15 @@ export default class UserModel {
             }
         }
 
-        return prisma.user.findMany({
+        return prisma.usuario.findMany({
             where,
             orderBy: { nome: 'asc' },
         });
     }
 
     static async buscarPorId(id) {
-        const data = await prisma.user.findUnique({ where: { id } });
+        const data = await prisma.usuario.findUnique({ where: { id } });
         return data ? new UserModel(data) : null;
     }
+
 }
