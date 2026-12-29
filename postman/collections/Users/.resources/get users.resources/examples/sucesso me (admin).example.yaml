@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios/me
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "88"
+    ETag: W/"58-p+34cAAvXO+bsYlAEeBL3u8kirQ"
+    Date: Mon, 28 Dec 2026 23:15:48 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 7,
+          "nome": "rafael admin",
+          "email": "rafael.admin@gmail.com",
+          "telefone": null
+        }
+      }
+order: 9000

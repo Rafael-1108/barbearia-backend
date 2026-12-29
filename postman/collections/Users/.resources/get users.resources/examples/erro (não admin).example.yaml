@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios
+  method: GET
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "52"
+    ETag: W/"34-CIAdlu9Xt806xGHz2PBl4ijYu9U"
+    Date: Mon, 28 Dec 2026 01:44:33 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Apenas administradores podem fazer isso."
+      }
+order: 2000

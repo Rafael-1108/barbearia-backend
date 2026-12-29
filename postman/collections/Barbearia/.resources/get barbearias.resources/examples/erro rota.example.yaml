@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearia
+  method: GET
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    x-clerk-auth-reason: dev-browser-missing
+    x-clerk-auth-status: signed-out
+    Content-Security-Policy: default-src 'none'
+    X-Content-Type-Options: nosniff
+    Content-Type: text/html; charset=utf-8
+    Content-Length: "148"
+    Date: Sun, 27 Dec 2026 20:50:43 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: html
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">
+      <title>Error</title>
+      </head>
+      <body>
+      <pre>Cannot GET /barbearia</pre>
+      </body>
+      </html>
+order: 2000

@@ -1,4 +1,12 @@
 $kind: http-request
-url: ""
+url: http://localhost:3000/barbearias
 method: POST
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0fn7}}"
+examples: .resources/post barbearias.resources/examples
 order: 2000

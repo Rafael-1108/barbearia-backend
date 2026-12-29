@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios
+  method: POST
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "64"
+    ETag: W/"40-S9eYKNiDc4T43Yu9Z/iIeIMeicM"
+    Date: Tue, 29 Dec 2026 00:48:02 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Envie os dados do usuário no corpo da requisição."
+      }
+order: 1000

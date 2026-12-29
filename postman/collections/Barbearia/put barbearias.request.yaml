@@ -1,0 +1,22 @@
+$kind: http-request
+url: http://localhost:3000/barbearias/2
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \        \"nome\": \"Barbearia Modelo alterado\",\r
+
+    \        \"fotoUrl\": \"https://exemplooo.com/foto-barbearia.jpg\",\r
+
+    \        \"local\": \"Rua Exemplo, 12345 - Campinas, SP\",\r
+
+    \        \"telefone\": \"19999999998\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0yxr}}"
+examples: .resources/put barbearias.resources/examples
+order: 3000

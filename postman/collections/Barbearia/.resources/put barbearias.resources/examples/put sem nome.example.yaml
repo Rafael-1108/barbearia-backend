@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias/4
+  method: PUT
+  body:
+    type: json
+    content: "{\r
+
+      \        \"nome\": \"\",\r
+
+      \        \"fotoUrl\": \"https://exemplooo.com/foto-barbearia.jpg\",\r
+
+      \        \"local\": \"Rua Exemplo, 12345 - Campinas, SP\",\r
+
+      \        \"telefone\": \"1999999-9978\"\r
+
+      }"
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "58"
+    ETag: W/"3a-i2ER2o6+cfm5PQGMM2gkcUayhXs"
+    Date: Sun, 27 Dec 2026 23:53:31 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Informe um nome válido (até 150 caracteres)."
+      }
+order: 3000

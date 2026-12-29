@@ -1,0 +1,76 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "1200"
+    ETag: W/"4b0-5GukECdxrN9GGe3rEP4G7iuSbww"
+    Date: Mon, 28 Dec 2026 01:52:58 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 5,
+          "nome": "Bruno Almeida",
+          "email": "bruno.almeida@example.com",
+          "telefone": "+5511990000201",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.097Z",
+          "atualizadoEm": "2026-12-25T14:59:58.097Z"
+        },
+        {
+          "id": 3,
+          "nome": "Camila Ferreira",
+          "email": "camila.ferreira@example.com",
+          "telefone": "+5511990000202",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.098Z",
+          "atualizadoEm": "2026-12-25T14:59:58.098Z"
+        },
+        {
+          "id": 4,
+          "nome": "Diego Costa",
+          "email": "diego.costa@example.com",
+          "telefone": "+5511990000203",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.098Z",
+          "atualizadoEm": "2026-12-25T14:59:58.098Z"
+        },
+        {
+          "id": 2,
+          "nome": "Isabela Rodrigues",
+          "email": "isabela.rodrigues@example.com",
+          "telefone": "+5511990000204",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.099Z",
+          "atualizadoEm": "2026-12-25T14:59:58.099Z"
+        },
+        {
+          "id": 1,
+          "nome": "Rafael Mendes",
+          "email": "rafael@barbearia.example",
+          "telefone": "+5511990000101",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.093Z",
+          "atualizadoEm": "2026-12-25T14:59:58.093Z"
+        },
+        {
+          "id": 6,
+          "nome": "rafael testando",
+          "email": "rafael.mendes5227@gmail.com",
+          "telefone": null,
+          "clerkUserId": "user_3NzbkfGYsAZzetQmnLwQNwDO1Gy",
+          "criadoEm": "2026-12-26T02:59:14.404Z",
+          "atualizadoEm": "2026-12-26T02:59:14.404Z"
+        }
+      ]
+order: 3000

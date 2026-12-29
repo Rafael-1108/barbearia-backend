@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias/99
+  method: PUT
+  body:
+    type: json
+    content: "{\r
+
+      \        \"nome\": \"testetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetestetesteteste\",\r
+
+      \        \"fotoUrl\": \"https://exemplooo.com/foto-barbearia.jpg\",\r
+
+      \        \"local\": \"Rua Exemplo, 12345 - Campinas, SP\",\r
+
+      \        \"telefone\": \"1999999-9978\"\r
+
+      }"
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "38"
+    ETag: W/"26-42hT5UVzzepbBaFtMtJX7atCmnU"
+    Date: Mon, 28 Dec 2026 01:30:45 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Barbearia não encontrada."
+      }
+order: 6000

@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios/me
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "96"
+    ETag: W/"60-FumhenSmE2cGEO5bPNTmb1UDIxA"
+    Date: Mon, 28 Dec 2026 23:02:06 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 6,
+          "nome": "rafael testando",
+          "email": "rafael.mendes5227@gmail.com",
+          "telefone": null
+        }
+      }
+order: 7000

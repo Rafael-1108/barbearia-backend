@@ -1,0 +1,46 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias/4
+  method: PUT
+  body:
+    type: json
+    content: "{\r
+
+      \        \"nome\": \"Barbearia Modelo alterado\",\r
+
+      \        \"fotoUrl\": \"https://exemplooo.com/foto-barbearia.jpg\",\r
+
+      \        \"local\": \"Rua Exemplo, 12345 - Campinas, SP\",\r
+
+      \        \"telefone\": \"19999999998\"\r
+
+      }"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "311"
+    ETag: W/"137-QSdPsAnTEdePIQOSZnddi65RYxE"
+    Date: Sun, 27 Dec 2026 23:50:31 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Barbearia atualizada com sucesso.",
+        "data": {
+          "id": 4,
+          "nome": "Barbearia Modelo alterado",
+          "fotoUrl": "https://exemplooo.com/foto-barbearia.jpg",
+          "local": "Rua Exemplo, 12345 - Campinas, SP",
+          "telefone": "19999999998",
+          "donoId": 6,
+          "criadoEm": "2026-12-27T21:26:30.056Z",
+          "atualizadoEm": "2026-12-27T23:50:31.621Z"
+        }
+      }
+order: 1000

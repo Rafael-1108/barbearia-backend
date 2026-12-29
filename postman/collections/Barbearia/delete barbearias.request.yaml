@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/barbearias/99
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0tlj}}"
+examples: .resources/delete barbearias.resources/examples
+order: 4000

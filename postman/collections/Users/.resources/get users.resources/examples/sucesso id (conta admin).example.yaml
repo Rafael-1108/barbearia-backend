@@ -1,0 +1,31 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/usuarios/2
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "211"
+    ETag: W/"d3-p3QEMrqxFFPrLyaJTOSFfosj19Y"
+    Date: Mon, 28 Dec 2026 22:55:26 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 2,
+          "nome": "Isabela Rodrigues",
+          "email": "isabela.rodrigues@example.com",
+          "telefone": "+5511990000204",
+          "clerkUserId": null,
+          "criadoEm": "2026-12-25T14:59:58.099Z",
+          "atualizadoEm": "2026-12-25T14:59:58.099Z"
+        }
+      }
+order: 4000

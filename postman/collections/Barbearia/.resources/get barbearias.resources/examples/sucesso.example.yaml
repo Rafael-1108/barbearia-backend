@@ -1,0 +1,38 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    x-clerk-auth-reason: dev-browser-missing
+    x-clerk-auth-status: signed-out
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "385"
+    ETag: W/"181-iwPUvLUzLzmlN9krnOEKCbXigDQ"
+    Date: Sun, 27 Dec 2026 20:50:07 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 1,
+          "nome": "Barbearia Exemplo",
+          "fotoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTruORICoIvfZQEcVZdufl4gWELZniKtzKy-HYqo1HYfw&s=10",
+          "local": "Endereço de demonstração",
+          "telefone": "+5511990000100"
+        },
+        {
+          "id": 2,
+          "nome": "Barbearia Modelo alterado",
+          "fotoUrl": "https://exemplooo.com/foto-barbearia.jpg",
+          "local": "Rua Exemplo, 12345 - Campinas, SP",
+          "telefone": "19999999998"
+        }
+      ]
+order: 1000

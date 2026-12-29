@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias
+  method: POST
+  body:
+    type: json
+    content: "{\r
+
+      \    \"nome\": \"Barbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alteradoBarbearia Modelo alterado\",\r
+
+      \    \"fotoUrl\": \"https://exemplooo.com/foto-barbearia.jpg\",\r
+
+      \    \"local\": \"Rua Exemplo, 12345 - Campinas, SP\",\r
+
+      \    \"telefone\": \"19999999998\"\r
+
+      \  }"
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "62"
+    ETag: W/"3e-jcEbRAYkJwL2385YklGjrof0PDM"
+    Date: Sun, 27 Dec 2026 23:56:36 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Informe o nome da barbearia (até 150 caracteres)."
+      }
+order: 5000

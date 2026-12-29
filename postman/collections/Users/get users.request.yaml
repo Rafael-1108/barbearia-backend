@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:3000/usuarios
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0tlj}}"
+examples: .resources/get users.resources/examples
+order: 1000

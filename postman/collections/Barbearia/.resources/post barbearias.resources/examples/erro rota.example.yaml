@@ -1,0 +1,47 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbeariass
+  method: POST
+  body:
+    type: json
+    content: "{\r
+
+      \  \"nome\": \"Barbearia do rafinha\",\r
+
+      \  \"fotoUrl\": \"https://rafinha.com/foto-barbearia.jpg\",\r
+
+      \  \"local\": \"Rua do rafinha, 123 - Campinas, SP\",\r
+
+      \  \"telefone\": \"1967676767\"\r
+
+      }"
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    x-clerk-auth-message: "JWT is expired. Expiry date: Sun, 27 Dec 2026 21:26:26 GMT, Current date: Sun, 27 Dec 2026 21:27:32 GMT. (reason=token-expired, token-carrier=header)"
+    x-clerk-auth-reason: session-token-expired-refresh-non-eligible-non-get
+    x-clerk-auth-status: signed-out
+    Content-Security-Policy: default-src 'none'
+    X-Content-Type-Options: nosniff
+    Content-Type: text/html; charset=utf-8
+    Content-Length: "151"
+    Date: Sun, 27 Dec 2026 21:27:32 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: html
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">
+      <title>Error</title>
+      </head>
+      <body>
+      <pre>Cannot POST /barbeariass</pre>
+      </body>
+      </html>
+order: 2000

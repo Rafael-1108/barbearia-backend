@@ -1,0 +1,25 @@
+$kind: http-example
+request:
+  url: http://localhost:3000/barbearias/99
+  method: DELETE
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    X-Powered-By: Express
+    Access-Control-Allow-Origin: "*"
+    x-clerk-auth-reason: dev-browser-missing
+    x-clerk-auth-status: signed-out
+    Content-Type: application/json; charset=utf-8
+    Content-Length: "39"
+    ETag: W/"27-ejMoKcKwidrHhNa0LeXXRt77wzQ"
+    Date: Mon, 28 Dec 2026 01:27:58 GMT
+    Connection: keep-alive
+    Keep-Alive: timeout=5
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Faça login para continuar."
+      }
+order: 1000
